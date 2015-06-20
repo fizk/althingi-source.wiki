@@ -158,4 +158,95 @@ In a RESTfull application, often we will have a partial update via PATCH method.
 
 ![patch](https://cloud.githubusercontent.com/assets/386336/8266573/7bc33d9e-1778-11e5-8e9a-8ff42564c504.png)
 
-Say we want to update the _end-time_ of an assembly. We would be tempted to just inject that into the database. Maybe check that it is a valid date. But we really have to do more than that. We have to check if that date is later the _begin-time_ and for that we need the _begin-time_. That value is not coming in from the client since this is a partial update (PATCH) action. So often, even though we allow only a small part of the data coming in, we need the whole resource to be able to validate it.
+Say we want to update the _end-time_ of an assembly. We would be tempted to just inject that into the database. Maybe check that it is a valid date. But we really have to do more than that. We have to check if that date is later than _begin-time_ and for that we need the _begin-time_. That value is not coming in from the client since this is a partial update (PATCH) action. So often, even though we allow only a small part of the data coming in, we need the whole resource to be able to validate it.
+
+## Hydrators
+Often that data coming from the Service Layer doesn't line up with the form.
+
+Let's take **Session** as an example. Session is a period of time then a **Congressman** sits on an **Assembly**. In the database, this is represented like this:
+
+```
+Session (
+    session_id: int
+    congressman_id: int foreign-key
+    constituency: int foreign-key
+    party_id: int foreign-key
+    from: date
+    to: date
+)
+```
+Now this make much sense in the database, but when presented to the end user (RESFfull API consumer) all these foreign keys make no sense. The end user wants real object instead of Integers pointing to some other data in the system. This is no problem; the Service Layer just swaps out the Integers for real objects. This is done in the `decorator` methods that we looked at earlier.
+
+```php
+
+class Session implements DatabaseAwareInterface
+{
+    public function get($id)
+    {
+        $statement = $this->getDriver()->prepare("
+            select * from `Session` where session_id = :session_id
+        ");
+        $statement->execute(['session_id' => $id]);
+        return $this->decorate($statement->fetchObject());
+    }
+
+    /**
+     * @param $object
+     * @return null|object
+     */
+    private function decorate($object)
+    {
+        if (!$object) {
+            return null;
+        }
+
+        $constituencyStatement = $this->getDriver()->prepare("
+            select `constituency_id` as id, `name`, `abbr_short` as abbr
+            from `Constituency` where constituency_id = :id
+        ");
+        $constituencyStatement->execute(['id' => $object->constituency_id]);
+
+        $partyStatement = $this->getDriver()->prepare("
+            select `party_id` as id, `name`, `abbr_short` as abbr
+            from `Party` where party_id = :id
+        ");
+        $partyStatement->execute(['id' => $object->party_id]);
+
+
+        $object->session_id = (int) $object->session_id;
+        $object->congressman_id = (int) $object->congressman_id;
+        $object->constituency = $constituencyStatement->fetchObject();
+        $object->party = $partyStatement->fetchObject();
+
+        unset($object->constituency_id);
+        unset($object->party_id);
+        return $object;
+    }
+}
+
+```
+
+See how the `decorator` just queries the database for missing objects and populates the result object.
+
+Now the consumer will see something like this:
+
+```json
+{
+    "session_id": 56,
+    "congressman_id": 678,
+    "from": "2014-12-17",
+    "to": "1970-01-01",
+    "type": "þingmaður",
+    "abbr": null,
+    "constituency": {
+        "id": "52",
+        "name": "Suðvesturkjördæmi",
+        "abbr": "SV"
+    },
+    "party": {
+        "id": "38",
+        "name": "Samfylkingin",
+        "abbr": "Sf"
+    }
+}
+```

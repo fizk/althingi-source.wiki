@@ -79,3 +79,29 @@ What happens if we create a child route?
     ],
 ],
 ```
+What I added it the ability to state in the router that :key should be the one that defines if it is a item or collection call.
+```php
+'loggjafarthing' => [
+    'type' => 'Zend\Mvc\Router\Http\Segment',
+    'options' => [
+        'route'    => '/loggjafarthing[/:id]',
+        'defaults' => [
+            'controller' => 'Althingi\Controller\Assembly',
+        ],
+    ],
+    'may_terminate' => true,
+    'child_routes' => [
+        'thingfundir' => [
+            'type' => 'Zend\Mvc\Router\Http\Segment',
+            'options' => [
+                'route'    => '/thingfundir[/:plenary_id]',
+                'defaults' => [
+                    'controller' => 'Althingi\Controller\Plenary',
+                    'identifier' => 'plenary_id'
+                ],
+            ],
+        ],
+    ],
+],
+```
+See how the child route has a `'identifier' => 'plenary_id'` property. That states that the router should not use the parent `:id` key but base it's decision on if to call `get($id)` or `getList()` on the key `:plenary_id`. When requesting this URI `/loggjafarthing/144/thingfundir/2` the `$id` value in `get($id)` will have the value of **2**, NOT **144**. To get the assembly_id in the controller, call `$this->param('id')` since that is the key name for the assembly as stated by the parent route.

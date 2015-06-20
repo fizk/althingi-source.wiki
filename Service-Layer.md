@@ -4,7 +4,10 @@ The service layer is responsible for the data. That includes the database, a thi
 There is nothing complicated going on here. Simple MySQL database stores the data. No SQL Views of trigger are used. Only tables and relations between them.
 
 ## Service
-On top of the database sits a layer of objects responsible for reading a writing to the database. This layer hides the fact that there is RDBM system that stores the data. Object in this layer are under the `\Althingi\Service` namespace. Here is where all our SQL statement live. Not all service object use the database for storage. Some service object accept binary blobs that are images and are stores on the disk. But the service object that to communicate with the database usually implement the `\Althingi\Lib\DatabaseAwareInterface` interface. That interface is responsible for making sure that service classes have access to a database driver.
+On top of the database sits a layer of objects responsible for reading a writing to the database. This layer hides the fact that there is RDBM system that stores the data. Object in this layer are under the `\Althingi\Service` namespace. Here is where all our SQL statement live. 
+
+### Database service classes.
+Not all service object use the database for storage. Some service classes accept binary blobs that are images and are stores on the disk. But the service classes that do communicate with the database usually implement the `\Althingi\Lib\DatabaseAwareInterface` interface. That interface is responsible for making sure that service classes have access to a database driver.
 
 	namespace Althingi\Lib;
 
@@ -68,7 +71,7 @@ Let's first look at a Service class implementation. This is Assembly service obj
 	    }
 	}
 
- And not let's look at how that service is registered in `service.config.php`. It is made invokable by adding it to the `invokables` array. When it is initialized, the _ServiceManager_ will check it i implements the `DatabaseAwareInterface` and if so, inject a Database Driver into it.
+And now let's look at how that service is registered in `service.config.php`. It is made invokable by adding it to the `invokables` array. When it is initialized, the _ServiceManager_ will check if it implements the `DatabaseAwareInterface` and if so, inject a Database Driver into it.
 
 	'initializers' => [
 	        'Althingi\Lib\DatabaseAwareInterface' => function ($instance, $sm) {
@@ -82,10 +85,51 @@ Let's first look at a Service class implementation. This is Assembly service obj
 	    'Althingi\Service\Assembly' => 'Althingi\Service\Assembly',
 	],
 
-There is one thing to notice about this Service object. It uses a _trait_ called `DatabaseService`. That trait contains two helpful methods for creating _create_ and _update_ statement.
+#### DatabaseService
+There is one thing to notice about this Service object. It uses a _trait_ called `DatabaseService`. That trait contains two helpful methods for creating _create_ and _update_ statement and one data-convertion method called `convert`.
 
-`insertString` takes in a table name and a `stdClass` of values that will be converted into a `INSERT INTO [table-name] SET [ob-prop-name1], [ob-prop-name2] VALUES [ob-prop-value1], [ob-prop-value2];`
+**insertString** takes in a table name and a `stdClass` of values that will be converted into a `INSERT INTO [table-name] SET [ob-prop-name1], [ob-prop-name2] VALUES [ob-prop-value1], [ob-prop-value2];`
 
-`updateString` does similar thing. It also requires a `where` condition as a string.
+**updateString** does similar thing. It also requires a `where` condition as a string.
 
-`convert` is the final method in the _trait_. It takes in an `stdClass` and convert it into an `array`. If this `stdClass` contains `DateTime` object, that will be converted into a `string` that the database understands.
+**convert** is the final method in the _trait_. It takes in an `stdClass` and convert it into an `array`. If this `stdClass` contains `DateTime` object, that will be converted into a `string` that the database understands.
+
+###Decorate.
+When data is fetched from the database, it will be retuned by the PDO driver in is't simples form. Usually that is OK. RESTfull client is in no mood to accept data that is not telling the truth about what it is. Numeric values retuned from the database are returned as string. This is OK for PHP but you could imagine other clients that written in static typed languages, they will not be so forgiven. To fix this we usually write _decorator_ functions that are run on a database results and return the object in a cleaned up and presentable state.
+
+The Service layer does not enforce this and there are no interfaces to implement. By conversion however there usually a private method in the server class, usually called `decorate` that will do this job. We will date a look at `Assembly` again:
+
+	class Assembly implements DatabaseAwareInterface
+	{
+		public function get($id)
+	    {
+	        $statement = $this->getDriver()->prepare("
+	            select * from `Assembly` where assembly_id = :id
+	        ");
+	        $statement->execute(['id' => $id]);
+	        return $this->decorate($statement->fetchObject());
+	    }
+
+	    public function fetchAll($from, $to, $order = 'desc')
+	    {
+	        $order = in_array($order, ['asc', 'desc']) ? $order : 'desc';
+	        $statement = $this->getDriver()->prepare("
+	            select * from `Assembly` A order by A.`from` {$order}
+	            limit {$from}, {$to}
+	        ");
+	        $statement->execute();
+	        return array_map([$this, 'decorate'], $statement->fetchAll());
+	    }
+
+	    private function decorate($object)
+	    {
+	        if (!$object) {
+	            return null;
+	        }
+
+	        $object->assembly_id = (int) $object->assembly_id;
+	        return $object;
+	    }
+	}
+
+See how `decorate($object)` is called on one object in the `get($id)` method. Then on a collection in `fetchAll($from, $to, $order = 'desc')`. 

@@ -48,7 +48,7 @@ Let's first look at a Service class implementation. This is Assembly service obj
 	            select * from `Assembly` where assembly_id = :id
 	        ");
 	        $statement->execute(['id' => $id]);
-	        return $this->decorate($statement->fetchObject());
+	        return $statement->fetchObject();
 	    }
 
 	    /**
@@ -81,3 +81,11 @@ Let's first look at a Service class implementation. This is Assembly service obj
 	'invokables' => [
 	    'Althingi\Service\Assembly' => 'Althingi\Service\Assembly',
 	],
+
+There is one thing to notice about this Service object. It uses a _trait_ called `DatabaseService`. That trait contains two helpful methods for creating _create_ and _update_ statement.
+
+`insertString` takes in a table name and a `stdClass` of values that will be converted into a `INSERT INTO [table-name] SET [ob-prop-name1], [ob-prop-name2] VALUES [ob-prop-value1], [ob-prop-value2];`
+
+`updateString` does similar thing. It also requires a `where` condition as a string.
+
+`convert` is the final method in the _trait_. It takes in an `stdClass` and convert it into an `array`. If this `stdClass` contains `DateTime` object, that will be converted into a `string` that the database understands.

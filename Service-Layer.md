@@ -9,70 +9,75 @@ On top of the database sits a layer of objects responsible for reading a writing
 ### Database service classes.
 Not all service object use the database for storage. Some service classes accept binary blobs that are images and are stores on the disk. But the service classes that do communicate with the database usually implement the `\Althingi\Lib\DatabaseAwareInterface` interface. That interface is responsible for making sure that service classes have access to a database driver.
 
-	namespace Althingi\Lib;
+```php
+namespace Althingi\Lib;
 
-	use \PDO;
+use \PDO;
 
-	interface DatabaseAwareInterface
-	{
-	    public function setDriver(PDO $pdo);
+interface DatabaseAwareInterface
+{
+    public function setDriver(PDO $pdo);
 
-	    public function getDriver();
-	}
+    public function getDriver();
+}
+```
 
 When you then register an class to the _ServiceManager_ that implements this interface, the _SM_ will inject a valid, configures PDO driver to the class.
 
 
 Let's first look at a Service class implementation. This is Assembly service object:
-	Assembly.php
-	namespace Althingi\Service;
+	
+```php
+namespace Althingi\Service;
 
-	use Althingi\Lib\DatabaseAwareInterface;
-	use PDO;
+use Althingi\Lib\DatabaseAwareInterface;
+use PDO;
 
-	class Assembly implements DatabaseAwareInterface
-	{
-	    use DatabaseService;
+class Assembly implements DatabaseAwareInterface
+{
+    use DatabaseService;
 
-	    /**
-	     * @var \PDO
-	     */
-	    private $pdo;
+    /**
+     * @var \PDO
+     */
+    private $pdo;
 
-	    /**
-	     * Get one Assembly.
-	     *
-	     * @param $id
-	     * @return null|object
-	     */
-	    public function get($id)
-	    {
-	        $statement = $this->getDriver()->prepare("
-	            select * from `Assembly` where assembly_id = :id
-	        ");
-	        $statement->execute(['id' => $id]);
-	        return $statement->fetchObject();
-	    }
+    /**
+     * Get one Assembly.
+     *
+     * @param $id
+     * @return null|object
+     */
+    public function get($id)
+    {
+        $statement = $this->getDriver()->prepare("
+            select * from `Assembly` where assembly_id = :id
+        ");
+        $statement->execute(['id' => $id]);
+        return $statement->fetchObject();
+    }
 
-	    /**
-	     * @param \PDO $pdo
-	     */
-	    public function setDriver(PDO $pdo)
-	    {
-	        $this->pdo = $pdo;
-	    }
+    /**
+     * @param \PDO $pdo
+     */
+    public function setDriver(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
 
-	    /**
-	     * @return \PDO
-	     */
-	    public function getDriver()
-	    {
-	        return $this->pdo;
-	    }
-	}
-
+    /**
+     * @return \PDO
+     */
+    public function getDriver()
+    {
+        return $this->pdo;
+    }
+}
+```
 And now let's look at how that service is registered in `service.config.php`. It is made invokable by adding it to the `invokables` array. When it is initialized, the _ServiceManager_ will check if it implements the `DatabaseAwareInterface` and if so, inject a Database Driver into it.
 
+```php
+[
 	'initializers' => [
 	        'Althingi\Lib\DatabaseAwareInterface' => function ($instance, $sm) {
 	            if ($instance instanceof \Althingi\Lib\DatabaseAwareInterface) {
@@ -84,6 +89,8 @@ And now let's look at how that service is registered in `service.config.php`. It
 	'invokables' => [
 	    'Althingi\Service\Assembly' => 'Althingi\Service\Assembly',
 	],
+]
+```
 
 #### DatabaseService
 There is one thing to notice about this Service object. It uses a _trait_ called `DatabaseService`. That trait contains two helpful methods for creating _create_ and _update_ statement and one data-convertion method called `convert`.
@@ -99,37 +106,39 @@ When data is fetched from the database, it will be retuned by the PDO driver in 
 
 The Service layer does not enforce this and there are no interfaces to implement. By conversion however there usually a private method in the server class, usually called `decorate` that will do this job. We will date a look at `Assembly` again:
 
-	class Assembly implements DatabaseAwareInterface
-	{
-		public function get($id)
-	    {
-	        $statement = $this->getDriver()->prepare("
-	            select * from `Assembly` where assembly_id = :id
-	        ");
-	        $statement->execute(['id' => $id]);
-	        return $this->decorate($statement->fetchObject());
-	    }
+```php
+class Assembly implements DatabaseAwareInterface
+{
+	public function get($id)
+    {
+        $statement = $this->getDriver()->prepare("
+            select * from `Assembly` where assembly_id = :id
+        ");
+        $statement->execute(['id' => $id]);
+        return $this->decorate($statement->fetchObject());
+    }
 
-	    public function fetchAll($from, $to, $order = 'desc')
-	    {
-	        $order = in_array($order, ['asc', 'desc']) ? $order : 'desc';
-	        $statement = $this->getDriver()->prepare("
-	            select * from `Assembly` A order by A.`from` {$order}
-	            limit {$from}, {$to}
-	        ");
-	        $statement->execute();
-	        return array_map([$this, 'decorate'], $statement->fetchAll());
-	    }
+    public function fetchAll($from, $to, $order = 'desc')
+    {
+        $order = in_array($order, ['asc', 'desc']) ? $order : 'desc';
+        $statement = $this->getDriver()->prepare("
+            select * from `Assembly` A order by A.`from` {$order}
+            limit {$from}, {$to}
+        ");
+        $statement->execute();
+        return array_map([$this, 'decorate'], $statement->fetchAll());
+    }
 
-	    private function decorate($object)
-	    {
-	        if (!$object) {
-	            return null;
-	        }
+    private function decorate($object)
+    {
+        if (!$object) {
+            return null;
+        }
 
-	        $object->assembly_id = (int) $object->assembly_id;
-	        return $object;
-	    }
-	}
+        $object->assembly_id = (int) $object->assembly_id;
+        return $object;
+    }
+}
+```
 
 See how `decorate($object)` is called on one object in the `get($id)` method. Then on a collection in `fetchAll($from, $to, $order = 'desc')`. 

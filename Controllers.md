@@ -1,6 +1,6 @@
 Since we are writing a JSON RESTfull application, we want to have your framework support it as best as it can. ZF2 has support for REST but that support is poor.
 
-ZF2 provides a `Zend\Mvc\Controller\AbstractRestfulController`. A controller that supports all the different HTTP verbs (GET, POST, PUT, DELETE) but that support is bad so I had to extend it... and here is why:
+ZF2 provides a `Zend\Mvc\Controller\AbstractRestfulController`. A controller that supports all the different HTTP verbs (GET, POST, PUT, DELETE) but that support is bad so I had to extend it... When creating a RESTfull controller please use `Althingi\Controller\AbstractRestfulController` and here is why:
 
 ##1. Naming inconsistency.
 First we define a route:

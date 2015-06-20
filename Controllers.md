@@ -105,3 +105,10 @@ What I added it the ability to state in the router that :key should be the one t
 ],
 ```
 See how the child route has a `'identifier' => 'plenary_id'` property. That states that the router should not use the parent `:id` key but base it's decision on if to call `get($id)` or `getList()` on the key `:plenary_id`. When requesting this URI `/loggjafarthing/144/thingfundir/2` the `$id` value in `get($id)` will have the value of **2**, NOT **144**. To get the assembly_id in the controller, call `$this->param('id')` since that is the key name for the assembly as stated by the parent route.
+
+## 3. PUT and PATCH support.
+PHP is old. When it was first introduced, websites has only need for **GET** and **POST** actions, so PHP only supports these methods. It also has support for cookies, and files, remembers the good old `$_GET`, `$_POST`, `$_COOKIE` and `$_FILE` super globals. Now PHP will happily accept **PUT** and **PATCH** but it will parse them as they were **GET** requests. So there is no way to access the data coming in from these request. There is no `$_PUT` or `$_PATCH` super globals.
+
+Now this is issue with many other system and to fix this, an unofficial HTTP header called `X-Http-Method-Override` is often used. So you can do a **POST** request but if you pass a `X-Http-Method-Override: PUT` header along. The system will treat it as **POST** request but will call **PUT** actions in it.
+
+For this to work I had to change how the `AbstractRestfulController` selected it's actions by take `X-Http-Method-Override` into account.

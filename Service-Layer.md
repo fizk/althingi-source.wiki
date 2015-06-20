@@ -254,11 +254,11 @@ Now the consumer will see something like this:
 Now let's take a look at what is required to update a Session. From the API documentation we can see that a PACH action can contain those fields
 
 ```
-from	        date	When the session starts (optional)
-to	        date	When the session ends (optional)
-type	        string	Type, like 'Varamadur' (optional)
-party_id	int	ID of of party (optional)
-constituency_id	int	ID of constituency (optional)
+from            date    When the session starts (optional)
+to              date    When the session ends (optional)
+type            string  Type, like 'Varamadur' (optional)
+party_id        int     ID of of party (optional)
+constituency_id int     ID of constituency (optional)
 ```
 
 So these is an inconsistency in data coming from the service layer and data coming from the client. Service Layer has `constituency` but incoming data has `constituency_id`, Service Layer has `party` but incoming data has `party_id`. It's up to the form to fix this.

@@ -389,3 +389,52 @@ When we are creating a resource, there is nothing in the database, so these is n
             ->setObject((object)[]);
 ```
 This is so that the form has some object to bind to and for the Hydrator to have some object to work on.
+
+### Resource URI and incoming data.
+One last thing about creating and updating resources. Let's again look at how **Session** is created. Required fields are:
+```
+from            date    When the session starts (optional)
+to              date    When the session ends (optional)
+type            string  Type, like 'Varamadur' (optional)
+party_id        int     ID of of party (optional)
+constituency_id int     ID of constituency (optional)
+```
+And the location we want to sore it is `/thingmenn/:id/thingseta/:session_id`. The database has both that data coming in from the client and the URI data stored in the same table:
+```
+session_id      int
+assembly_id     int
+from            date
+to              date
+type            string
+party_id        int
+constituency_id int
+```
+So when creating (not updating) you will see something like this happening, POST/PUT data is being merged with data extracted from the URI:
+
+```php
+    public function create($data)
+    {
+        $sessionService = $this->getServiceLocator()
+            ->get('Althingi\Service\Session');
+
+        $congressmanId = $this->params('id');
+
+        $form = new Session();
+        $form->setData(array_merge($data, ['congressman_id' => $congressmanId]));
+
+        if ($form->isValid()) {
+            $sessionId = $sessionService->create($form->getObject());
+            return (new EmptyModel())
+                ->setLocation(
+                    $this->url()->fromRoute(
+                        'home/thingseta/fundur',
+                        ['id' => $congressmanId, 'session_id' => $sessionId]
+                    )
+                )
+                ->setStatus(201);
+        }
+
+        return (new ErrorModel($form))->setStatus(400);
+    }
+```
+Where `$form->setData(array_merge($data, ['congressman_id' => $congressmanId]));` is where the magic happens.

@@ -149,3 +149,5 @@ When we think of Forms in ZF2 we usually thing of direct correlation between the
 In a RESTfull API application there are no HTML forms, there is no HTML, but we still need forms. Forms extract, formalise and validate date coming into out application. They are a halfway-house between a client and the service layer.
 
 Fist let's take a look at when we create new resource through the Service Layer using forms. Data comes in via POST request, its gets pushed into the Form and out comes clean and valid data:
+
+![post](https://cloud.githubusercontent.com/assets/386336/8266554/714e4d78-1777-11e5-8b9b-3148b7ecdb37.png)

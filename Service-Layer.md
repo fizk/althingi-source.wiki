@@ -151,3 +151,11 @@ In a RESTfull API application there are no HTML forms, there is no HTML, but we 
 Fist let's take a look at when we create new resource through the Service Layer using forms. Data comes in via POST request, its gets pushed into the Form and out comes clean and valid data:
 
 ![post](https://cloud.githubusercontent.com/assets/386336/8266554/714e4d78-1777-11e5-8b9b-3148b7ecdb37.png)
+
+In traditional HTML application, when we want to update something, we extract the whole resource, put it into a form and when the user clicks the submit button the whole resource is updated since all the data is being returned from the form submission.
+
+In a RESTfull application, often we will have a partial update via PATCH method. This could happen at any time. To make this possible, we have to, on update time, extract the resource from the Service Layer our self, merge it with the incoming data and then update.
+
+![patch](https://cloud.githubusercontent.com/assets/386336/8266573/7bc33d9e-1778-11e5-8e9a-8ff42564c504.png)
+
+Say we want to update the _end-time_ of an assembly. We would be tempted to just inject that into the database. Maybe check that it is a valid date. But we really have to do more than that. We have to check if that date is later the _begin-time_ and for that we need the _begin-time_. That value is not coming in from the client since this is a partial update (PATCH) action. So often, even though we allow only a small part of the data coming in, we need the whole resource to be able to validate it.

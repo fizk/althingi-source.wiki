@@ -250,3 +250,133 @@ Now the consumer will see something like this:
     }
 }
 ```
+
+Now let's take a look at what is required to update a Session. From the API documentation we can see that a PACH action can contain those fields
+
+```
+from	        date	When the session starts (optional)
+to	        date	When the session ends (optional)
+type	        string	Type, like 'Varamadur' (optional)
+party_id	int	ID of of party (optional)
+constituency_id	int	ID of constituency (optional)
+```
+
+So these is an inconsistency in data coming from the service layer and data coming from the client. Service Layer has `constituency` but incoming data has `constituency_id`, Service Layer has `party` but incoming data has `party_id`. It's up to the form to fix this.
+
+Let's have a look at how the PATCH action would look like:
+
+```php
+    public function patch($id, $data)
+    {
+        $sessionService = $this->getServiceLocator()
+            ->get('Althingi\Service\Session');
+        $session = $sessionService->get($id);
+
+        if (!$session) {
+            return $this->notFoundAction();
+        }
+
+        $form = (new Session())
+            ->bind($session)
+            ->setData($data);
+
+        if ($form->isValid()) {
+            $sessionService->update($form->getObject());
+            return (new EmptyModel())->setStatus(204);
+        }
+
+        return (new ErrorModel($form))->setStatus(400);
+    }
+```
+
+Where is a lot going on here, so let's dive in. First we get the Service Layer object and we query it for the resource we want to update. If not found we return a 404 error. Next we create a Session Form object and we bind data from the Service Layer to it. Next we take the data coming in and inject that into the form. If valid we update the resource else we return a 400 error telling the client that is was his fault.
+
+Wait a minute, didn't you just say that there is an inconsistency in data coming in from the Service Layer and data coming in from the client. In deed I did. And here is how the form can resolve this.
+
+Inside the form there is a **Hydrators**, an object who's sole propose is to resolve this issue. Let's take a look at how the Session Form is constructed.
+
+```php
+
+namespace Althingi\Form;
+
+use Zend\InputFilter\InputFilterProviderInterface;
+
+class Session extends Form implements InputFilterProviderInterface
+{
+    public function __construct()
+    {
+        parent::__construct(get_class($this));
+        $this
+            ->setHydrator(new \Althingi\Hydrator\Session())
+            ->setObject((object)[]);
+
+        $this->add(array(
+            'name' => 'session_id',
+            'type' => 'Zend\Form\Element\Number',
+        ));
+
+        // more elements added
+    }
+
+    public function getInputFilterSpecification()
+    {
+        return [
+            'session_id' => [
+                'required' => false,
+                'allow_empty' => true,
+            ],
+
+            // more fields validated
+        ];
+    }
+}
+
+```
+
+See the line where I set the Hydrator `->setHydrator(new \Althingi\Hydrator\Session())`. I guess we have to take a look at the Hydrator.
+
+```php
+namespace Althingi\Hydrator;
+
+use Zend\Stdlib\Hydrator\HydratorInterface;
+
+class Session implements HydratorInterface
+{
+    /**
+     * Hydrate $object with the provided $data.
+     *
+     * @param  array $data
+     * @param  object $object
+     * @return object
+     */
+    public function hydrate(array $data, $object)
+    {
+    	//some magic happens here
+        return $object;
+    }
+
+
+    /**
+     * Extract values from an object
+     *
+     * @param  object $object
+     * @return array
+     */
+    public function extract($object)
+    {
+        if (isset($object->constituency) && $object->constituency != null) {
+            $object->constituency_id = $object->constituency->id;
+        }
+        unset($object->constituency);
+
+        if (isset($object->party) && $object->party != null) {
+            $object->party_id = $object->party->id;
+        }
+        unset($object->party);
+
+        return (array)$object;
+    }
+}
+```
+
+Have a good look at the `extract($object)` method, It extracts the Ids from the nested objects and convert the result object into a flat, single level object before returning it.

@@ -142,3 +142,10 @@ class Assembly implements DatabaseAwareInterface
 ```
 
 See how `decorate($object)` is called on one object in the `get($id)` method. Then on a collection in `fetchAll($from, $to, $order = 'desc')`. 
+
+##Forms
+When we think of Forms in ZF2 we usually thing of direct correlation between them and HTML forms. It is true that ZF2 has some view-helpers to convert an instance of `\Zend\Form\Form` into an HTML form, but Forms are so much more than that.
+
+In a RESTfull API application there are no HTML forms, there is no HTML, but we still need forms. Forms extract, formalise and validate date coming into out application. They are a halfway-house between a client and the service layer.
+
+Fist let's take a look at when we create new resource through the Service Layer using forms. Data comes in via POST request, its gets pushed into the Form and out comes clean and valid data:

@@ -379,4 +379,13 @@ class Session implements HydratorInterface
 }
 ```
 
-Have a good look at the `extract($object)` method, It extracts the Ids from the nested objects and convert the result object into a flat, single level object before returning it.
+Have a good look at the `extract($object)` method, It extracts the Ids from the nested objects and converts the result object into a flat, single level array before returning it.
+
+When we are creating a resource, there is nothing in the database, so these is no object to bind to in the form. This is the reason for the `setObject((object) [])` in the Form constructor
+
+```php
+        $this
+            ->setHydrator(new \Althingi\Hydrator\Session())
+            ->setObject((object)[]);
+```
+This is so that the form has some object to bind to and for the Hydrator to have some object to work on.

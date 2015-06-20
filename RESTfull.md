@@ -1,5 +1,4 @@
 ###Resources.
-
 RESTfull services are built up on this consent of resources and allocators to access and identify these resources. Universally unique resource identifiers, or URI, can be what ever, but we tend to uses the _broadest-to-narrowest_ path-like string, separated by forward slashed. Maybe it reminds us of the good old times then web pages were static html files in directories and we would navigate the directory structure with the address bar in our browser. Maybe we use this structure 'cause it's easy to read.
 
     /bands
@@ -11,20 +10,22 @@ RESTfull services are built up on this consent of resources and allocators to ac
 
 This is so easy to understand, we go from all *bands* in the world to a single *song* on a single *album*.
 
+#### Item or collection of items.
 A resource can be one of two things. It can be a single resource or it can be a collection of resources. `/bands` would allocate all bands in the system, while `/bands/pink-floyd` would allocate a single band resource. OK, maybe that's not true, we have the third option which is _no content at all_. Think what you would return when you delete something. Are you gonna return the resource that you just deleted and is no longer available... maybe, maybe not. And oh yeah, what about error messages. Well we could think of them as collections of errors returned as a resource, or not. But for the most parts, a resource can be a collection or a single collection, with some edge cases.
 
 OK, so now we can identify our resources but we want to do some operations on it. We might want to read it, store a new one, remove or augment it. (See how I didn't use the CRUD metaphor, that's for a good reason). For this we have *verbs*.
 
 ###Verbs.
-We can attach actions to our resource: GET, POST, PUT and DELETE. Now these look a lot like the classic CRUD actions but there is NOT a one-to-one correspondence between these as I will demonstrate here.
+We can attach actions to our resource: GET, POST, PUT and DELETE. Now, these look a lot like the classic **CRUD** actions but there is NOT a one-to-one correspondence between these as I will demonstrate here.
 
-Before we dive into the verbs there is one thing we have to understand. An action can be *idempotent* or not. What this means is that an idempotent verb will always produce the same result how many times it is called. They are the in effect a save (to use without consequences) action.
+#### Idempotent.
+Before we dive into the verbs there is one thing we have to understand. An action can be *idempotent* or not. What this means is that an idempotent verb will always produce the same result how many times it is called. They are then in effect a save (to use without consequences) action.
 
-GET is an idempotent verb. It doesn't matter how often we refresh our browser, we will always get the same results and nothing will change on our server. Sure we could have an internal counter or Google analytics that will update every time we call the resource but that is more of a meta-data kinda thing.
+**GET** is an idempotent verb. It doesn't matter how often we refresh our browser, we will always get the same results and nothing will change on our server. Sure we could have an internal counter or Google analytics that will update every time we call the resource but that is more of a meta-data kinda thing.
 
-DELETE is also a idempotent verb, once we have removed something from our server, it is gone. We could hit the delete button over and over again and nothing else will be deleted.
+**DELETE** is also a idempotent verb, once we have removed something from our server, it is gone. We could hit the delete button over and over again and nothing else will be deleted.
 
-POST is an interesting one, it is NOT idempotent so by definition we are required to create a new resource every time we post something to the server. This would mean that if we hit a submit button on a form 10 times, we would have created 10 new resources that are all the same.
+**POST** is an interesting one, it is NOT idempotent so by definition we are required to create a new resource every time you post something to the server. This would mean that if we hit a submit button on a form 10 times, we would have created 10 new resources that are all the same.
 
 Usually when we POST something to the server, we want the server to attach an identifier to that resource and give us back the location in the form of a `Location` HTTP header.
 
@@ -39,7 +40,7 @@ Usually when we POST something to the server, we want the server to attach an id
 
 Here we post a comment on the band and get a 201 (resource created) and a Location header back. The client now knows that this was a success 'cause the response was in the 2xx family of response codes, and the Location header tells the client where the new resource is located. If we hit submit again we would probable get `Location: /band/pink-floyd/comment/124` back, and then `Location: /band/pink-floyd/comment/125` and so on.
 
-PUT is even a more interesting one. It is impotent, stating that it wouldn't matter how often we would hit the submit button, we only create one comment. To be able to post a single comment and have a URI for it, the client would have to be responsible for prividing the server with a full URI for that resource:
+**PUT** is even a more interesting one. It is impotent, stating that it wouldn't matter how often we would hit the submit button, we only create one comment. To be able to post a single comment and have a URI for it, the client would have to be responsible for prividing the server with a full URI for that resource:
 
     request:
     POST /band/pink-floyd/comment/123 HTTP/1.1
@@ -55,7 +56,7 @@ If there is a resource at this location we could do two things: We could overrid
 
 The PUT verb states that every time we call it, we have to give the FULL resource to store, not just few of it's properties. This is important because the server will completely remove the old resource and PUT another in it's place.
 
-PATCH is a new verb. It is imnipotant like most of them. What it allows you to do is to PATCH a resource, replacing parts of it with new values. This is great news if you want to maybe change just a single property of the _Pink Floyd_ resource, for example it's description.
+**PATCH** is a new verb. It is imnipotant like most of them. What it allows you to do is to PATCH a resource, replacing parts of it with new values. This is great news if you want to maybe change just a single property of the _Pink Floyd_ resource, for example it's description.
 
 It is therefor quite importand to understand that PUT is not always *update* it can also be *create*. A good example is this:
 
@@ -65,7 +66,7 @@ No, what we would do is to PUT a resource at this location `/loggjafarthing/146`
 
 Now the person who is sitting in front of his/her browser and is creating this resource could have drunken one to many coffee that day and would hit the submit button a few times while waiting for the browser to respond. Doesn't matter, only one resource is created, PUT (unlike POST) is an impotant verb.
 
-OPTIONS is a verb that is used to ask the server what we can to with a give resource. 
+**OPTIONS** is a verb that is used to ask the server what we can to with a given resource. 
 
     request:
     OPTIONS /loggjafarthing HTTP/1.1
@@ -81,7 +82,7 @@ This states that for this resource `/loggjafarthing` we can read it and get opti
     Response:
     Allow: GET, PUT, PATCH, DELETE
 
-HEAD is used like GET but it will only return the http headers and not the content. This is mostly used for caching.
+**HEAD** is used like GET but it will only return the http headers and not the content. This is mostly used for caching.
 
 Now we have made a request to the server and we want something back. Now we are entering the realm of HTTP headers and response codes.
 
@@ -90,7 +91,6 @@ This is a broad topic and best left up to the developer to Google.
 
 ###More on resources.
 While we have a resource to a collection, we might somethimes want to augment the result coming back. Say we want all bands that were active between 1970 and 1980. It wouldn't make sense to a have a URI like this `/bands/from/1970/to/1980`. If we think of a folder structure that would hold all band resources we wouldn't have a folder inside *band* called *from* which had a folder called *1970* and so on. What we are doing is we are filtering the content in the *bands* directory. For this we have query parameters. `/bands?from=1970&to=1980` would make more sense...right?
-
 
 
 

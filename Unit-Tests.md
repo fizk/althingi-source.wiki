@@ -56,4 +56,37 @@ public function testGetSuccess()
     $this->assertResponseStatusCode(200);
 }
 ```
-This also makes sure that the status code is **200**
+This also makes sure that the status code is **200**.
+
+## Mocking the Service
+Lets take a better look at the method that this tests case is testing.
+
+```php
+class IssueController extends AbstractRestfulController
+{
+    public function get($id)
+    {
+        $assemblyId = $this->params('id', 0);
+        $issue = $this->getServiceLocator()->get('Althingi\Service\Issue')
+            ->get($id, $assemblyId);
+
+        if (!$issue) {
+            return $this->notFoundAction();
+        }
+
+        return new ItemModel($issue);
+    }
+}
+```
+
+What is it doing? It is fetches a service object, it calls `get` on that, if the Service returns nothing, return **404**, else return **200**. At this point we are not interested in testing the Service. That is another _unit_ and deserves another _unit-test_. We are interested in this **if** statement. So we will _mock_ the service. To do this, we use a mock framework called [Mockery](http://docs.mockery.io/en/latest/). A mock service allows us to fake a class and the methods on it. 
+
+To mock a class you pass in the name of the class to the mock constructor.
+
+To mock a method, you call `shouldReceive('nameOfMethod')`.
+
+To mock what a method returns, you call `andReturn($returnValue)`.
+
+To check how often that method is called, you call `never()`, `once()`, `twice()` or `times(int)`.
+
+At the end, if you are chaining the creation process, you call `getMock()`.

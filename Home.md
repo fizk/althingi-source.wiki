@@ -1,8 +1,12 @@
 * [RESTfull application](https://github.com/fizk/Loggjafarthing/wiki/RESTfull)
+
 ----
+
 * [Model](https://github.com/fizk/Loggjafarthing/wiki/Model)
 * [View](https://github.com/fizk/Loggjafarthing/wiki/View)
 * [Controller](https://github.com/fizk/Loggjafarthing/wiki/Controllers)
 * [Error Handling](https://github.com/fizk/Loggjafarthing/wiki/View#error-handling)
+
 ----
+
 * [Unit Test](https://github.com/fizk/Loggjafarthing/wiki/Unit-Tests)

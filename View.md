@@ -128,4 +128,22 @@ class SomeController extends AbstractRestfulController
 }
 ```
 
-The `Althingi\Controller\Range` **trait** will give you the `getRange(Request $request, int $size)` function. Now you are responsible for calling `setStatus(206)` and `setRange(int, int, int)` on the `CollectionModel`
+The `Althingi\Controller\Range` **trait** will give you the `getRange(Request $request, int $size)` function. You are responsible for calling `setStatus(206)` and `setRange(int, int, int)` on the `CollectionModel`.
+
+If you on the other hand is returning the full collection, don[t bother with all this pagination stuff, just pass in the array and set the code to 200
+
+```php
+class SomeController extends AbstractRestfulController
+{
+    public function getList()
+    {
+        $someService = $this->getServiceLocator()
+            ->get('Althingi\Service\Some');
+
+        $someCollection = $someService->fetchAll();
+
+        return (new CollectionModel($someCollection))
+            ->setStatus(200);
+    }
+}
+```

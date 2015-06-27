@@ -22,3 +22,28 @@ See how wonderful that green line is
 
 Setting PHPStorm up to run your unit tests means that you can use breakpoints in your unit-tests
 ![screen shot 2015-06-27 at 2 45 57 pm](https://cloud.githubusercontent.com/assets/386336/8390503/41f7f04c-1cdb-11e5-8492-67dd7b39e97a.png)
+
+## Test Controllers.
+To set up a Controller test case. start off with this:
+
+```php
+namespace Althingi\Controller;
+
+use Zend\Test\PHPUnit\Controller\AbstractHttpControllerTestCase;
+
+class SomeControllerTest extends AbstractHttpControllerTestCase
+{
+    public function setUp()
+    {
+        $this->setApplicationConfig(
+            include __DIR__ .'/../../../../config/application.config.php'
+        );
+        parent::setUp();
+    }
+}
+```
+Make sure that `setUp` is always the top-most method defined. It tells a new developer that all tests below are dependent on this config file.
+
+Where are few things that we need to test in regards to our controllers. First we have to make sure that they are calling correct **Controllers** and **actions**. The router is just and array of arrays and it can become quite complicated over time. It is really hard to monitor if you are not overwriting something once you get into child and child-of-child-of-child routes.
+
+To coun

@@ -1,1 +1,1 @@
-[See this page for error handling](https://github.com/fizk/Loggjafarthing/wiki/View#error-response)
+[See this page for error handling](https://github.com/fizk/Loggjafarthing/wiki/View#error-handling)

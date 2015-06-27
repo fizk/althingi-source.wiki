@@ -17,7 +17,7 @@ Now the `JsonModel` is not clever, it's a pretty thin representation of a JSON s
 
 This calls for new `*Model` objects to be returned from a Controller's action.
 
-### Empty result.
+### Empty response.
 Often we want to return an empty result back. This could be when something is created of updated. I these cases we make good with just the response code. _201_ for create and _200_ for update. Yes I know there is a big debate on id create or update method should return the newly created or updated object, there could well be that the service layer adds data to the object like `time_created`, `time_modified`... values to it. I think that you should not return anything. After all, if the client want these informations, he already has the URI to the resource and could query for it. But let's not get into this...
 
 When you want to return an empty result. Maybe this is a **HEAD** or **OPTIONS** method call. Return a `new EmptyModel();` object. Response codes are important, so this this object has `setStatus(int)` method that you can call. Just pass in the normal HTTP response code as an INT.
@@ -51,3 +51,24 @@ public function someAction($id)
         ->setOption('Vary', '*');
 {
 ```
+
+### Object collection response.
+In the case of a collection of objects or Array of objects, use `CollectionModel`. It extends `ItemModel`. It will only accept an `array` as it's first argument (and a header array as it's second).
+
+Now we need to go into the debate of collection pagination.
+
+Object collection can be quite big. So far there have been more than 600 speeches on the 144th assembly. Clearly we are not going to return all the speeches in one query. We need to split this up and return in chunks. 
+
+HTTP/1.1 has a header called **Content-range**, it can be used to tell the client what part of a bigger range it is returning. Usually a _206 Partial Content_ header is also returned. This can be used when a download manager is resuming download, in that case the range is the binary position of a file. To make it clear to the client that the server will accept a partial download it will also sent a **Range-Unit** header. This will tell the client that the server is returning a binary streamin chunks, but only if the value of **Range-Unit** is **binary**. That's the best part. HTTP/1.1 specification states that there are no constraints of what type of chunks are being send.
+
+Lets say that we have an array of 100 `\stdClass` objects and we are going to return the first 25 of them to the client but we want to tell him that he can do three more request to fetch the rest. No problem. First we say that we are returning **items** not **binary**. We do this with the **Range-Unit** header. Next we tell the client what portion of the full dataset we are returning and how big it is. For this we use the **Content-range** header. The response from a server could look something like this
+
+```
+GET /path/to/collection HTTP/1.1
+Range-Unit: items
+Content-Range: items 0-25/100
+
+[{object},{object}....]
+```
+
+

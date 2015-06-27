@@ -91,7 +91,7 @@ To check how often that method is called, you call `never()`, `once()`, `twice()
 
 At the end, if you are chaining the creation process, you call `getMock()`.
 
-Because we don't `new` our Service in our controller, but dependency inject it. (This could be a good place to go into why we never call the `new` operator in our application, but I'm not going to. Just know that it has to do with testing and Dependency Injection), we can no inject tour mock service into the controller. It will then not use the Service that goes to the database but a mock one that does nothing.
+Because we don't `new` our Service in our controller, but dependency inject it. (This could be a good place to go into why we never call the `new` operator in our application, but I'm not going to. Just know that it has to do with testing and Dependency Injection), we can now inject our mock service into the controller. It will then not use the Service that goes to the database but a mock one that does nothing.
 
 ```php
 public function testGet()
@@ -112,3 +112,27 @@ public function testGet()
     $this->assertResponseStatusCode(200);
 }
 ```
+
+Next up is to test that if no resource is found that **404** is returned. The test is almost the same, The difference is that `andReturn(null)` returns `null` and the status-code is **404**
+
+```php
+public function testGet()
+{
+    $serviceMock = \Mockery::mock('Althingi\Service\Issue')
+        ->shouldReceive('get')
+            ->andReturn(null)
+            ->once()
+            ->getMock();
+
+    $serviceManager = $this->getApplicationServiceLocator();
+    $serviceManager->setAllowOverride(true);
+    $serviceManager->setService('Althingi\Service\Issue', $serviceMock);
+
+    $this->dispatch('/api/loggjafarthing/100/thingmal/4', 'GET');
+    $this->assertControllerClass('IssueController');
+    $this->assertActionName('get');
+    $this->assertResponseStatusCode(404);
+}
+```
+
+It is important here that you still call `once()` making sure that the service is still being called.

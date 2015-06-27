@@ -32,3 +32,22 @@ public function someAction()
         ->setOption('Vary', '*');
 {
 ```
+
+This object also accepts the HTTP headers as a key-value array in the constructor. I think however that it's more transparent if you use `setOption() / setOptions()` methods.
+
+### Single object response.
+Next in line is the single object response. When ever you are returning just a single object; use `ItemModel`. This object accepts as it]s only constructor argument, a `\stdClass`. Luckily, this is what the Model layer will return, so you can just pass that directly into to the `ItemModel`.
+
+`ItemModel` extends `EmptyModel` but adds no methods to it. It implements a new constructor that only accepts `\stdClass` as it's first argument and optionally a key-value array for HTTP headers as it's second argument. I advice agains using the constructor for setting HTTP headers. Use `setOption() / setOptions()`.
+
+```php
+public function someAction($id)
+{
+    $databaseObject = $sm->getServiceLocator('Althingi\Service\Some')
+        ->get($id);
+
+    return (new ItemModel($databaseObject))
+        ->setStatus(200)
+        ->setOption('Vary', '*');
+{
+```

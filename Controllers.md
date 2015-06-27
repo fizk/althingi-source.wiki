@@ -112,3 +112,6 @@ PHP is old. When it was first introduced, websites had only need for **GET** and
 Now this is an issue with many other system and to fix this, an unofficial HTTP header called `X-Http-Method-Override` is often used. So you can do a **POST** request but if you pass a `X-Http-Method-Override: PUT` header along. The system will treat it as **POST** request but will call **PUT** actions on it.
 
 For this to work I had to change how the `AbstractRestfulController` selected it's actions by taking `X-Http-Method-Override` header into account.
+
+## Summary.
+When creating RESTful **Controller**, use `Althingi\Controller\AbstractRestfulController`, that's all

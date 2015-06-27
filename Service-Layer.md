@@ -444,6 +444,8 @@ Where `$form->setData(array_merge($data, ['congressman_id' => $congressmanId]));
 ##Summary
 What I am saying here is that `Service`, `Form` and `Hydrator` form the **Model**. They should really be under the same namespace, but they are not (maybe a refactor could be in order). The Controller ties them together but does not act on them, the controller never changes the data coming in or going out. Service objects (or database result records) can begin their live in the database or in the `Form`. They are modified in the `Form` through the `Hydrator` and returned to the `Service` for storage.
 
+Remember to extend `Althingi\Form\Form` when creating forms. Remember to implement `Althingi\Lib\DatabaseAwareInterface` if you want your service to persist data to the database. Use `Althingi\Service\DatabaseService` **trait** to make your life easer.
+
 ### READ
 So in the case of a read: The object is created by the service object.
 ![_read](https://cloud.githubusercontent.com/assets/386336/8389951/167d687a-1cc2-11e5-920b-947dac89393a.png)

@@ -1,4 +1,5 @@
 * [RESTfull application](https://github.com/fizk/Loggjafarthing/wiki/RESTfull)
+* [Application](https://github.com/fizk/Loggjafarthing/wiki/Application)
 
 ----
 

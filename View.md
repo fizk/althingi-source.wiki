@@ -192,3 +192,31 @@ but what it actually is:
             ->setStatus(404);
     }
 ```
+## Error handling.
+That a look at `Module.php`
+
+```php
+class Module
+{
+    public function onBootstrap(MvcEvent $e)
+    {
+        register_shutdown_function(new Event\ShutdownErrorHandler());
+
+        $eventManager = $e->getApplication()->getEventManager();
+        $eventManager->attach(MvcEvent::EVENT_DISPATCH_ERROR, new Event\ApplicationErrorHandler());
+    }
+}
+```
+
+First of, then a `MvcEvent::EVENT_DISPATCH_ERROR` event is fired, ZF2 will call `Event\ApplicationErrorHandler()`. You can have a look at this class, but basically what is happening here is that errors from the controller are being wrapped in `ErrorModel` before returning to the render layer. This is important as a RESTfull client is expecting a JSON string back and not a HTML page. `Event\ApplicationErrorHandler()` will wrap all **router** related errors into a *404* error message and all general **Exceptions** in a **500** error message.
+
+There is also a "handle-my-syntax-errors" function
+```php
+        register_shutdown_function(new Event\ShutdownErrorHandler());
+``
+
+This is why there are no exception handlers in the Service Layer, the `ApplicationErrorHandler` will handle that for us.
+
+Now there are issues with the `ApplicationErrorHandler`. For example: `\PDOException` with the status code of **23000** will result in a _HTTP 409 Conflict_ since MySQL 23000 error is a integrity constraint error (primary key already exists or foreign key does not exist). This makes `ApplicationErrorHandler` totally dependent on MySQL. That is not good. The service layer should of course throw a `Althingi\Service\Exception\***Exception` error that would hide the underlying storage technology but at the moment it doesn't.
+
+If you were to move to SQLite or MongoDB you would still get `ErrorModel` from the `ApplicationErrorHandler`, they would just all be **500** errors.

@@ -44,6 +44,16 @@ class SomeControllerTest extends AbstractHttpControllerTestCase
 ```
 Make sure that `setUp` is always the top-most method defined. It tells a new developer that all tests below are dependent on this config file.
 
-Where are few things that we need to test in regards to our controllers. First we have to make sure that they are calling correct **Controllers** and **actions**. The router is just and array of arrays and it can become quite complicated over time. It is really hard to monitor if you are not overwriting something once you get into child and child-of-child-of-child routes.
+There are few things that we need to test in regards to controllers. First we have to make sure that they are calling correct **Controllers** and **actions**. The router is just and array of arrays and it can become quite complicated over time. It is really hard to monitor if you are not overwriting something, once you get into child and child-of-child-of-child routes.
 
-To coun
+```php
+public function testGetSuccess()
+{
+    $this->dispatch('/api/loggjafarthing/100/thingmal/200', 'GET');
+
+    $this->assertControllerClass('IssueController');
+    $this->assertActionName('get');
+    $this->assertResponseStatusCode(200);
+}
+```
+This also makes sure that the status code is **200**

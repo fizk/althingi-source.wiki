@@ -174,3 +174,21 @@ public function put($id, $data)
         ->setStatus(400);
 }
 ```
+
+**404**: this is a client-side error, so we could return a `return (new ErrorModel('Resource Not Found'))->setStatus(404)`, but since this happens so often there is a shortcut
+
+```php
+    public function someAction($id)
+    {
+        return $this->notFoundAction();
+    }
+```
+
+but what it actually is:
+```php
+    public function notFoundAction()
+    {
+        return (new ErrorModel('Resource Not Found'))
+            ->setStatus(404);
+    }
+```

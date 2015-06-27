@@ -193,7 +193,7 @@ but what it actually is:
     }
 ```
 ## Error handling.
-That a look at `Module.php`
+Have a look at `Module.php`
 
 ```php
 class Module

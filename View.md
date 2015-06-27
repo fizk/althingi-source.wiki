@@ -64,11 +64,29 @@ HTTP/1.1 has a header called **Content-range**, it can be used to tell the clien
 Lets say that we have an array of 100 `\stdClass` objects and we are going to return the first 25 of them to the client but we want to tell him that he can do three more request to fetch the rest. No problem. First we say that we are returning **items** not **binary**. We do this with the **Range-Unit** header. Next we tell the client what portion of the full dataset we are returning and how big it is. For this we use the **Content-range** header. The response from a server could look something like this
 
 ```
+request:
 GET /path/to/collection HTTP/1.1
+
+response:
 Range-Unit: items
 Content-Range: items 0-25/100
 
 [{object},{object}....]
 ```
 
+Now the client can calculate that (25-0) = 25 object are returned each time. Further more he knows that he does not have the full 100 objects.
 
+Next time the client calls the server, he will pass along the **Range** header, telling the server that he wants another part of the chunk.
+
+```
+request:
+GET /path/to/collection HTTP/1.1
+Range: items=25-50
+
+response:
+Range-Unit: items
+Content-Range: items 25-50/100
+
+[{object},{object}....]
+```
+Now the client is responsible for managing how much data and what portion of it he wants. If the client only wants two items, he can just issue a `Range: items=0-2` header.

@@ -351,8 +351,7 @@ class Session implements HydratorInterface
      */
     public function hydrate(array $data, $object)
     {
-    	//some magic happens here
-        return $object;
+        return (object) $data;
     }
 
 

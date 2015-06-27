@@ -447,15 +447,15 @@ What I am saying here is that `Service`, `Form` and `Hydrator` form the **Model*
 Remember to extend `Althingi\Form\Form` when creating forms. Remember to implement `Althingi\Lib\DatabaseAwareInterface` if you want your service to persist data to the database. Use `Althingi\Service\DatabaseService` **trait** to make your life easer.
 
 ### READ
-So in the case of a read: The object is created by the service object.
+So in the case of a read: The object is created by the service object and sent to the client. All aggregation like; calculating length of speech in minutes, who made the speech etc... show already been done in the service. No added properties or modifications are done on the day out.
 ![_read](https://cloud.githubusercontent.com/assets/386336/8389951/167d687a-1cc2-11e5-920b-947dac89393a.png)
 
 ### CREATE
-In the case of create. The object is created in the form, with some help from incoming POST|PUT data.
+In the case of create. The object is created in the form, with some help from incoming POST | PUT data.
 ![_create](https://cloud.githubusercontent.com/assets/386336/8389953/407a368a-1cc2-11e5-8798-540a3a57aedd.png)
 
 ### UPDATE
-The objects starts it's live in the service, it is passed to the Form where is is merged, hydrated and validated. That it is passed back to the service.
+The objects starts it's live in the service, it is passed to the Form where is is merged, hydrated and validated. Then it is passed back to the service.
 ![_update](https://cloud.githubusercontent.com/assets/386336/8389962/7554e882-1cc2-11e5-8f52-adb0409d3b05.png)
 
 ### DELETE

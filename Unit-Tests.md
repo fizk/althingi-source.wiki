@@ -91,7 +91,7 @@ To check how often that method is called, you call `never()`, `once()`, `twice()
 
 At the end, if you are chaining the creation process, you call `getMock()`.
 
-### Successful GET.
+#### Successful GET.
 Because we don't `new` our Service in our controller, but dependency inject it. (This could be a good place to go into why we never call the `new` operator in our application, but I'm not going to. Just know that it has to do with testing and Dependency Injection), we can now inject our mock service into the controller. It will then not use the Service that goes to the database but a mock one that does nothing.
 
  
@@ -115,7 +115,7 @@ public function testGet()
 }
 ```
 
-### Unsuccessful GET.
+#### Unsuccessful GET.
 Next up is to test that if no resource is found that **404** is returned. The test is almost the same, The difference is that `andReturn(null)` returns `null` and the status-code is **404**
 
 ```php

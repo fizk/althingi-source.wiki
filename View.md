@@ -1,12 +1,13 @@
 How to we return something back to the client.
 
-##ZF2 Way
+##ZF2 way
 ZF2 Controller action always expect you to return something. Usually this is a `ViewModel` object. Under the hood, ZF2 has render strategies that will inspect the result object and based of of that select the best way to format the result.
 
 In the case of `ViewModel`, ZF2 will select the the HTML render strategy. Select a *.phtml file to use as a template and fill in the placeholders with data from the model.
 
 ZF2 has also a `RssModel` and a `JsonModel`.
 
+## My way
 Now the `JsonModel` is not clever, it's a pretty thin representation of a JSON string. So I created a new **render strategies**. It is called **MessageStrategy**. You can see that it is registered in `service.config.php`
 
 ```php
@@ -145,5 +146,31 @@ class SomeController extends AbstractRestfulController
         return (new CollectionModel($someCollection))
             ->setStatus(200);
     }
+}
+```
+
+###Error response.
+As we all know, programmers don't write bugs or error so there isn't really a need for this last model... :) but just in case.
+
+`ErrorModel` extends `ItemModel` and accepts as it constructor argument: a `Althingi\Form\Form`, `\Exception` or a `string`. In the case of an exception being thrown, just pass it into the `ErrorModel` and return it. If form is invalid, just send the form in. If you want to pass a error message string back, just pass it into the `ErrorModel`.
+
+The `ErrorModel` can read messages from `Form` s and `Exception` s. By default `ErrorModel` will set status code to **500** making it a server-side error. An invalid for is a client-side error so you need to set the status-code to **400** your self.
+
+```php
+public function put($id, $data)
+{
+    $sm = $this->getServiceLocator();
+
+    $form = new SomeForm();
+    $form->bindValues($data);
+
+    if ($form->isValid()) {
+        $sm->get('Althingi\Service\Some')
+            ->create($form->getObject());
+        return (new EmptyModel())
+            ->setStatus(201);
+    }
+    return (new ErrorModel($form))
+        ->setStatus(400);
 }
 ```

@@ -136,3 +136,58 @@ public function testGet()
 ```
 
 It is important here that you still call `once()` making sure that the service is still being called.
+
+#### Update.
+Now for a more complicated test (not really). Lets test an update action. Here is the action we want to test:
+
+```php
+public function patch($id, $data)
+{
+    $assemblyId = $this->params('id', 0);
+    $issueService = $this->getServiceLocator()->get('Althingi\Service\Issue');
+    $issue = $issueService->get($id, $assemblyId);
+
+    if (!$issue) {
+        return $this->notFoundAction();
+    }
+
+    $form = new Issue();
+    $form->setObject($issue);
+    $form->setData($data);
+
+    if ($form->isValid()) {
+        $issueService->update($form->getObject());
+        return (new EmptyModel())->setStatus(200);
+    }
+
+    return (new ErrorModel($form))->setStatus(400);
+}
+```
+We are still testing HOW the service operates inside the Controller. So for successful operation we want the `get($id, $assemblyId)` to be called **once** and we want `update($form->getObject())` to be called **once**. If something goes wrong we still want our `get($id, $assemblyId)` method to be called once, but `update($form->getObject())` never.
+
+```php
+public function testPatch()
+{
+    $serviceMock = \Mockery::mock('Althingi\Service\Issue')
+        ->shouldReceive('get')
+            ->andReturn(new \stdClass())
+            ->once()
+            ->getMock()
+        ->shouldReceive('update')
+            ->once()
+            ->andReturn(null)
+            ->getMock();
+
+    $serviceManager = $this->getApplicationServiceLocator();
+    $serviceManager->setAllowOverride(true);
+    $serviceManager->setService('Althingi\Service\Issue', $serviceMock);
+
+    $this->dispatch('/api/loggjafarthing/100/thingmal/200', 'PATCH', [
+        'name' => 'n1'
+    ]);
+    $this->assertControllerClass('IssueController');
+    $this->assertActionName('patch');
+    $this->assertResponseStatusCode(200);
+}
+```
+See how I'm spying on how the Service is working inside the Controller by mocking it and inspect how the Controller interacts with it, mainly by the `once()` method.

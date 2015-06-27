@@ -16,3 +16,19 @@ Now the `JsonModel` is not clever, it's a pretty thin representation of a JSON s
 ```
 
 This calls for new `*Model` objects to be returned from a Controller's action.
+
+### Empty result.
+Often we want to return an empty result back. This could be when something is created of updated. I these cases we make good with just the response code. _201_ for create and _200_ for update. Yes I know there is a big debate on id create or update method should return the newly created or updated object, there could well be that the service layer adds data to the object like `time_created`, `time_modified`... values to it. I think that you should not return anything. After all, if the client want these informations, he already has the URI to the resource and could query for it. But let's not get into this...
+
+When you want to return an empty result. Maybe this is a **HEAD** or **OPTIONS** method call. Return a `new EmptyModel();` object. Response codes are important, so this this object has `setStatus(int)` method that you can call. Just pass in the normal HTTP response code as an INT.
+
+If you need to pass in some headers. use the `setOption('header-name', 'header-value')` method. There is also a `setOptions(array)` that accepts a key-value pair array.
+
+```php
+public function someAction()
+{
+    return (new EmptyModel())
+        ->setStatus(200)
+        ->setOption('Vary', '*');
+{
+```

@@ -9,8 +9,8 @@ The CLI tools then calls the application's RESTfull service to pass in the data.
 
 The CLI tool is therefor totally independent of the application. This CLI tool could be replaced by another service that sends in data to the RESTfull application.
 
-### Application
+## Application
 The application is responsible for all data storage and domain logic. It has only one enter/exit point and that is through the RESTfull API endpoints. Apart from that, it's just a black box. Behind the scene it uses ZF2 MVC and MySQL database. The idea is to also have ElasticSearch and Cache but that hasn't been implemented.
 
-### WebClient
+## WebClient
 This application also ships with a WebClient written with the Polymer library. This client like the CLI tool only interacts with the application through the RESTfull API endpoint.

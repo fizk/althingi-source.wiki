@@ -220,3 +220,8 @@ This is why there are no exception handlers in the Service Layer, the `Applicati
 Now there are issues with the `ApplicationErrorHandler`. For example: `\PDOException` with the status code of **23000** will result in a _HTTP 409 Conflict_ since MySQL 23000 error is a integrity constraint error (primary key already exists or foreign key does not exist). This makes `ApplicationErrorHandler` totally dependent on MySQL. That is not good. The service layer should of course throw a `Althingi\Service\Exception\***Exception` error that would hide the underlying storage technology but at the moment it doesn't.
 
 If you were to move to SQLite or MongoDB you would still get `ErrorModel` from the `ApplicationErrorHandler`, they would just all be **500** errors.
+
+### Summary.
+All these View Model objects and error handlers are pretty generic and should really be in a library of their own as they hve nothing to do with this application and everything to do with RESTfull applications written in ZF2. Come to think of it. `Althingi\Controller\AbstractController` should be in this library as well.
+
+This could be a good refactor project

@@ -90,3 +90,25 @@ To mock what a method returns, you call `andReturn($returnValue)`.
 To check how often that method is called, you call `never()`, `once()`, `twice()` or `times(int)`.
 
 At the end, if you are chaining the creation process, you call `getMock()`.
+
+Because we don't `new` our Service in our controller, but dependency inject it. (This could be a good place to go into why we never call the `new` operator in our application, but I'm not going to. Just know that it has to do with testing and Dependency Injection), we can no inject tour mock service into the controller. It will then not use the Service that goes to the database but a mock one that does nothing.
+
+```php
+public function testGet()
+{
+    $serviceMock = \Mockery::mock('Althingi\Service\Issue')
+        ->shouldReceive('get')
+            ->andReturn(new \stdClass())
+            ->once()
+            ->getMock();
+
+    $serviceManager = $this->getApplicationServiceLocator();
+    $serviceManager->setAllowOverride(true);
+    $serviceManager->setService('Althingi\Service\Issue', $serviceMock);
+
+    $this->dispatch('/api/loggjafarthing/100/thingmal/4', 'GET');
+    $this->assertControllerClass('IssueController');
+    $this->assertActionName('get');
+    $this->assertResponseStatusCode(200);
+}
+```

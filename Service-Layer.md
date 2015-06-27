@@ -440,3 +440,22 @@ So when creating (not updating) you will see something like this happening, POST
     }
 ```
 Where `$form->setData(array_merge($data, ['congressman_id' => $congressmanId]));` is where the magic happens.
+
+##Summary
+What I am saying here is that `Service`, `Form` and `Hydrator` form the **Model**. They should really be under the same namespace, but they are not (maybe a refactor could be in order). The Controller ties them together but does not act on them, the controller never changes the data coming in or going out. Service objects (or database result records) can begin their live in the database or in the `Form`. They are modified in the `Form` through the `Hydrator` and returned to the `Service` for storage.
+
+### READ
+So in the case of a read: The object is created by the service object.
+![_read](https://cloud.githubusercontent.com/assets/386336/8389951/167d687a-1cc2-11e5-920b-947dac89393a.png)
+
+### CREATE
+In the case of create. The object is created in the form, with some help from incoming POST|PUT data.
+![_create](https://cloud.githubusercontent.com/assets/386336/8389953/407a368a-1cc2-11e5-8798-540a3a57aedd.png)
+
+### UPDATE
+The objects starts it's live in the service, it is passed to the Form where is is merged, hydrated and validated. That it is passed back to the service.
+![_update](https://cloud.githubusercontent.com/assets/386336/8389962/7554e882-1cc2-11e5-8f52-adb0409d3b05.png)
+
+### DELETE
+Delete instructions are passed to the service where the object is deleted.
+![_delete](https://cloud.githubusercontent.com/assets/386336/8389970/9e6429ae-1cc2-11e5-8dac-9bdad4269fad.png)

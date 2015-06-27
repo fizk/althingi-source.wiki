@@ -213,7 +213,7 @@ First of, then a `MvcEvent::EVENT_DISPATCH_ERROR` event is fired, ZF2 will call 
 There is also a "handle-my-syntax-errors" function
 ```php
         register_shutdown_function(new Event\ShutdownErrorHandler());
-``
+```
 
 This is why there are no exception handlers in the Service Layer, the `ApplicationErrorHandler` will handle that for us.
 

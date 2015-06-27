@@ -91,8 +91,10 @@ To check how often that method is called, you call `never()`, `once()`, `twice()
 
 At the end, if you are chaining the creation process, you call `getMock()`.
 
+### Successful GET.
 Because we don't `new` our Service in our controller, but dependency inject it. (This could be a good place to go into why we never call the `new` operator in our application, but I'm not going to. Just know that it has to do with testing and Dependency Injection), we can now inject our mock service into the controller. It will then not use the Service that goes to the database but a mock one that does nothing.
 
+ 
 ```php
 public function testGet()
 {
@@ -113,6 +115,7 @@ public function testGet()
 }
 ```
 
+### Unsuccessful GET.
 Next up is to test that if no resource is found that **404** is returned. The test is almost the same, The difference is that `andReturn(null)` returns `null` and the status-code is **404**
 
 ```php
@@ -203,7 +206,7 @@ public function testPatch()
             ->once()
             ->getMock()
         ->shouldReceive('update')
-            ->nver()
+            ->never()
             ->andReturn(null)
             ->getMock();
 
@@ -219,3 +222,63 @@ public function testPatch()
     $this->assertResponseStatusCode(404);
 }
 ```
+### Going full 007 on our service.
+I really want to know that is being passed into the service once it has been feed the object from the `Form`. Now we are venturing into a grey area here. This is not really the responsibility of the Controller. The Controller expects the Form to be tested somewhere else and should trust it to hand over a valid object. But for the sake of sheer curiosity, lets look inside Service just before it updates a record.
+
+Mockery has `andReturn()` which we have used a lot. It also has a `andReturnUsing(closure)` which takes in a lambda function that is passed in the argument that the method should otherwise receive. Inside of that lambda function we can inspect that the Controller is passing into the Service.
+
+First off, we create a private function that will return the same kind of data that the Database would return. This is what our `service->get()` function will return. Next we write the test and inspect what is getting passed into the `update` method with a series of `assert` calls.
+
+```php
+class IssueControllerTest extends AbstractHttpControllerTestCase
+{
+    private function buildIssueObject()
+    {
+        return (object) [
+            "issue_id"  => 2,
+            "assembly_id"  => 144,
+            "category"  => "A",
+            "name"  => "Virðisaukaskattur o.fl.",
+            "type"  => 1,
+            "type_name"  => "Frumvarp til laga",
+            "type_subname"  => "lagafrumvarp",
+            "status" => "Samþykkt sem lög frá Alþingi.",
+            "foreman" => (object) [
+                'congressman_id' => 200
+            ],
+            "speakers" => []
+        ];
+    }
+
+    public function testPatch()
+    {
+        $serviceMock = \Mockery::mock('Althingi\Service\Issue')
+            ->shouldReceive('get')
+                ->andReturn($this->buildIssueObject())
+                ->once()
+                ->getMock()
+            ->shouldReceive('update')
+            ->once()
+            ->andReturnUsing(function ($object) {
+                $this->assertObjectNotHasAttribute('foreman', $object);
+                $this->assertObjectNotHasAttribute('speakers', $object);
+                $this->assertObjectHasAttribute('congressman_id', $object);
+                $this->assertEquals(200, $object->congressman_id);
+                $this->assertEquals('n1', $object->name);
+                $this->assertEquals('A', $object->category);
+            })->getMock();
+
+        $serviceManager = $this->getApplicationServiceLocator();
+        $serviceManager->setAllowOverride(true);
+        $serviceManager->setService('Althingi\Service\Issue', $serviceMock);
+
+        $this->dispatch('/api/loggjafarthing/100/thingmal/200', 'PATCH', [
+            'name' => 'n1'
+        ]);
+        $this->assertControllerClass('IssueController');
+        $this->assertActionName('patch');
+        $this->assertResponseStatusCode(200);
+    }
+```
+
+See how this test is checking to see how the `foreman` and `speakers` are no longer there and how now there is a `congressman_id` property. This tests also that the `name` property got changed from **Virðisaukaskattur o.fl.** to **n1** but **category** did not get changed.

@@ -59,7 +59,7 @@ Now we need to go into the debate of collection pagination.
 
 Object collection can be quite big. So far there have been more than 600 speeches on the 144th assembly. Clearly we are not going to return all the speeches in one query. We need to split this up and return in chunks. 
 
-HTTP/1.1 has a header called **Content-range**, it can be used to tell the client what part of a bigger range it is returning. Usually a _206 Partial Content_ header is also returned. This can be used when a download manager is resuming download, in that case the range is the binary position of a file. To make it clear to the client that the server will accept a partial download it will also sent a **Range-Unit** header. This will tell the client that the server is returning a binary streamin chunks, but only if the value of **Range-Unit** is **binary**. That's the best part. HTTP/1.1 specification states that there are no constraints of what type of chunks are being send.
+HTTP/1.1 has a header called **Content-range**, it can be used to tell the client what part of a bigger range it is returning. Usually a _206 Partial Content_ header is also returned. This can be used when a download manager is resuming download, in that case the range is the binary position of a file. To make it clear to the client that the server will accept a partial download it will also sent a **Range-Unit** header. This will tell the client that the server is returning a binary streaming chunks, but only if the value of **Range-Unit** is **binary**. That's the best part. HTTP/1.1 specification states that there are no constraints of what type of chunks are being send.
 
 Lets say that we have an array of 100 `\stdClass` objects and we are going to return the first 25 of them to the client but we want to tell him that he can do three more request to fetch the rest. No problem. First we say that we are returning **items** not **binary**. We do this with the **Range-Unit** header. Next we tell the client what portion of the full dataset we are returning and how big it is. For this we use the **Content-range** header. The response from a server could look something like this
 
@@ -90,3 +90,42 @@ Content-Range: items 25-50/100
 [{object},{object}....]
 ```
 Now the client is responsible for managing how much data and what portion of it he wants. If the client only wants two items, he can just issue a `Range: items=0-2` header.
+
+What this allows is to move the pagination logic from the server and into the client where it belongs.
+
+Now back to our `CollectionModel`. This object has support for this.
+
+```php
+return (new CollectionModel($assemblies))
+    ->setStatus(206)
+    ->setRange(0, 25, 100);
+```
+This will set **Content-Range** and **Range-Unit** headers for you.
+
+I'd like to add that there is a **trait** that helps you with parsing the **Range** header coming from the client. Give it the `Request` object coming in and the complete size of your dataset and it will return values use can use for your SQL's `limit` clause. Well let me just show you:
+
+```php
+class SomeController extends AbstractRestfulController
+{
+    use Range;
+
+    public function getList()
+    {
+        $someService = $this->getServiceLocator()
+            ->get('Althingi\Service\Some');
+
+        $count = $someService->count();
+        $range = $this->getRange($this->getRequest(), $count);
+        $someCollection = $someService->fetchAll(
+            $range['from'],
+            ($range['to']-$range['from'])
+        );
+
+        return (new CollectionModel($someCollection))
+            ->setStatus(206)
+            ->setRange($range['from'], $range['to'], $count);
+    }
+}
+```
+
+The `Althingi\Controller\Range` **trait** will give you the `getRange(Request $request, int $size)` function. Now you are responsible for calling `setStatus(206)` and `setRange(int, int, int)` on the `CollectionModel`

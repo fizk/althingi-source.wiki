@@ -222,6 +222,8 @@ Now there are issues with the `ApplicationErrorHandler`. For example: `\PDOExcep
 If you were to move to SQLite or MongoDB you would still get `ErrorModel` from the `ApplicationErrorHandler`, they would just all be **500** errors.
 
 ### Summary.
-All these View Model objects and error handlers are pretty generic and should really be in a library of their own as they hve nothing to do with this application and everything to do with RESTfull applications written in ZF2. Come to think of it. `Althingi\Controller\AbstractController` should be in this library as well.
+Rember to return `EmptyModel`, `ItemModel`, `CollectionModel` or `ErrorModel`. Remember to set correct status codes. Remember that `Althingi\Controller\Range` and `CollectionModel` offer support for pagination.
+
+All these View Model objects and error handlers are pretty generic and should really be in a library of their own as they hve nothing to do with this application and everything to do with RESTfull applications written in ZF2. Come to think of it. `Althingi\Controller\AbstractController` and `Althingi\Controller\Range` should be in this library as well.
 
 This could be a good refactor project

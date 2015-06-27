@@ -191,3 +191,31 @@ public function testPatch()
 }
 ```
 See how I'm spying on how the Service is working inside the Controller by mocking it and inspect how the Controller interacts with it, mainly by the `once()` method.
+
+Lets test if the resource is not found. For this we want our `service->get` to return `null` and we don't want the service to be calling `update`. Also we want to make sure that a **404** is returned.
+
+```php
+public function testPatch()
+{
+    $serviceMock = \Mockery::mock('Althingi\Service\Issue')
+        ->shouldReceive('get')
+            ->andReturn(null)
+            ->once()
+            ->getMock()
+        ->shouldReceive('update')
+            ->nver()
+            ->andReturn(null)
+            ->getMock();
+
+    $serviceManager = $this->getApplicationServiceLocator();
+    $serviceManager->setAllowOverride(true);
+    $serviceManager->setService('Althingi\Service\Issue', $serviceMock);
+
+    $this->dispatch('/api/loggjafarthing/100/thingmal/200', 'PATCH', [
+        'name' => 'n1'
+    ]);
+    $this->assertControllerClass('IssueController');
+    $this->assertActionName('patch');
+    $this->assertResponseStatusCode(404);
+}
+```

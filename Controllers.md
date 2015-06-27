@@ -114,4 +114,4 @@ Now this is an issue with many other system and to fix this, an unofficial HTTP 
 For this to work I had to change how the `AbstractRestfulController` selected it's actions by taking `X-Http-Method-Override` header into account.
 
 ## Summary.
-When creating RESTful **Controller**, use `Althingi\Controller\AbstractRestfulController`, that's all
+When creating RESTful **Controller**, extend `Althingi\Controller\AbstractRestfulController`, that's all

@@ -47,3 +47,21 @@ If you are lucky. At the end of the build, you will be in the **green**. This me
 Some of us are not that lucky. We might end up in the **red**, at which case you have to click the _Details_ link to find out what went wrong and fix it.
 
 ![screen shot 2015-06-30 at 6 27 48 am](https://cloud.githubusercontent.com/assets/386336/8417973/6773e4f6-1ef3-11e5-92cc-6b060de87093.png)
+
+### Rebase.
+It's a good idea to regularly, but before a merge it's a must.
+
+Make sure you have all your current branch's code committed. Got back to you master and pull.
+
+```sh
+$ git checkout master
+$ git pull
+```
+
+Now got back to you branch. Here a little trick. To go back to the branch you were on before you changed, you can use the `-` operator
+
+```sh
+$ git checkout -
+```
+
+Now you master is up to date. What we want to do it to 

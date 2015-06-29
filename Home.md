@@ -10,4 +10,5 @@
 
 ----
 
+* [Development](https://github.com/fizk/Loggjafarthing/wiki/Development)
 * [Unit Test](https://github.com/fizk/Loggjafarthing/wiki/Unit-Tests)

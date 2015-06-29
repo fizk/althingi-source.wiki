@@ -64,4 +64,30 @@ Now got back to you branch. Here a little trick. To go back to the branch you we
 $ git checkout -
 ```
 
-Now you master is up to date. What we want to do it to 
+Now you master is up to date. What we want to do it to it to put brach in the state it was when you first branched off. Then we want to play all the master's commit on it. The we want you play all your commit on top of that. To do this, do:
+
+```sh
+$ git rebase master
+```
+
+Now you might get some _unresolved merge issues_. Go into to the files and manually correct these issues. Once done, `add` them, but don't commit
+
+```sh
+$ git add .
+```
+
+To continue with the rebase do:
+
+```sh
+$ git rebase --continue
+```
+
+Once that's all done, commit to GitHub. Since you have no changed history, you have to force the commit, for that you have the `-f` operator
+
+```sh
+$ git add .
+$ git commit -m "Rebased to master"
+$ git push -f origin new-branch
+```
+
+If now everything is up to date and you have had your code reviewed, you can merge with master.

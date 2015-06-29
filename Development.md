@@ -36,9 +36,14 @@ Now go over to GitHub. You will see that you have requested a _Pull Request_. Co
 Here you have an opportunity (and you should take it) to write more detail description about your Pull Request. Don't be afraid to add some code-samples, drawing, pictures, what ever... to explain what this PR  is all about.
 
 ### Build
-When ever you create a PR or commit code to an existing branch. GitHub will notify a _build_ server. The _build server_ in turn will notify GitHub about the status of the build. You will start in the **orange**, telling you that the build has started.
-
-
+When ever you create a PR or commit code to an existing branch. GitHub will notify a _build_ server. The _build server_ in turn will notify GitHub about the status of the build. You will start in the **orange**, telling you that the build has started. _Waiting to hear about ..._
 
 ![screen shot 2015-06-30 at 6 16 38 am](https://cloud.githubusercontent.com/assets/386336/8417419/f0fae638-1eef-11e5-933e-cef19ba3c509.png)
+
+If you are lucky. At the end of the build, you will be in the **green**. This means that no errors were found in your code.
+
 ![screen shot 2015-06-30 at 6 14 42 am](https://cloud.githubusercontent.com/assets/386336/8417420/f101df6a-1eef-11e5-8026-344f7bf56360.png)
+
+Some of us are not that lucky. We might end up in the **red**, at which case you have to click the _Details_ link to find out what went wrong and fix it.
+
+![screen shot 2015-06-30 at 6 27 48 am](https://cloud.githubusercontent.com/assets/386336/8417973/6773e4f6-1ef3-11e5-92cc-6b060de87093.png)

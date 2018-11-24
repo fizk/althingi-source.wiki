@@ -6,6 +6,7 @@
             <th>type_name</th>
             <th>type_subname</th>
             <th>status</th>
+            <th>...</th>
         </tr>
     </thead>
     <tbody>
@@ -23,18 +24,21 @@
                     <li>Vísað til ríkisstjórnar</li>
                 </ul>
             </td>
+            <td>congressmen</td>
         </tr>
         <tr>
             <td  valign="top">f</td>
             <td  valign="top">Tillaga til þingsályktunar</td>
             <td  valign="top">frestun funda</td>
             <td  valign="top"></td>
+            <td>congressmen</td>
         </tr>
         <tr>
             <td  valign="top">b</td>
             <td  valign="top">Beiðni um skýrslu</td>
             <td  valign="top">beiðni um skýrslu</td>
             <td  valign="top"></td>
+            <td>congressmen</td>
         </tr>
         <tr>
             <td  valign="top">l</td>
@@ -50,12 +54,14 @@
                     <li>Vísað til ríkisstjórnar</li>
                 </ul>
             </td>
+            <td>congressmen</td>
         </tr>
         <tr>
             <td  valign="top">n</td>
             <td  valign="top">Álit</td>
             <td  valign="top">álit nefndar</td>
             <td  valign="top"></td>
+            <td>.</td>
         </tr>
         <tr>
             <td  valign="top">m</td>
@@ -67,6 +73,12 @@
                     <li>Fyrirspurninni hefur ekki verið svarað</li>
                     <li>Fyrirspurninni var ekki svarað</li>
                     <li>Fyrirspurninni var svarað munnlega</li>
+                </ul>
+            </td>
+            <td>
+                <ul>
+                    <li>congressmen</li>
+                    <li>minister</li>
                 </ul>
             </td>
         </tr>
@@ -83,12 +95,19 @@
                     <li>Fyrirspurninni var svarað skriflega</li>
                 </ul>
             </td>
+            <td>
+                <ul>
+                    <li>congressmen</li>
+                    <li>minister</li>
+                </ul>
+            </td>
         </tr>
         <tr>
             <td  valign="top">s</td>
             <td  valign="top">Skýrsla</td>
             <td  valign="top">skýrsla</td>
             <td  valign="top"></td>
+            <td>congressmen</td>
         </tr>
     </tbody>
 </table>

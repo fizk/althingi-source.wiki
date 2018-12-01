@@ -109,6 +109,13 @@
             <td  valign="top"></td>
             <td>congressmen</td>
         </tr>
+        <tr>
+            <td  valign="top">v</td>
+            <td  valign="top">Tillaga til þingsályktunar</td>
+            <td  valign="top">vantraust</td>
+            <td  valign="top"></td>
+            <td>congressmen</td>
+        </tr>
     </tbody>
 </table>
 

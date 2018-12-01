@@ -34,6 +34,13 @@
             <td>congressmen</td>
         </tr>
         <tr>
+            <td  valign="top">v</td>
+            <td  valign="top">Tillaga til þingsályktunar</td>
+            <td  valign="top">vantraust</td>
+            <td  valign="top"></td>
+            <td>congressmen</td>
+        </tr>
+        <tr>
             <td  valign="top">b</td>
             <td  valign="top">Beiðni um skýrslu</td>
             <td  valign="top">beiðni um skýrslu</td>
@@ -106,13 +113,6 @@
             <td  valign="top">s</td>
             <td  valign="top">Skýrsla</td>
             <td  valign="top">skýrsla</td>
-            <td  valign="top"></td>
-            <td>congressmen</td>
-        </tr>
-        <tr>
-            <td  valign="top">v</td>
-            <td  valign="top">Tillaga til þingsályktunar</td>
-            <td  valign="top">vantraust</td>
             <td  valign="top"></td>
             <td>congressmen</td>
         </tr>

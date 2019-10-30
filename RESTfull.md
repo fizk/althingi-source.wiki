@@ -1,4 +1,4 @@
-###Resources.
+### Resources.
 RESTfull services are built up on this consent of resources and allocators to access and identify these resources. Universally unique resource identifiers, or URI, can be what ever, but we tend to uses the _broadest-to-narrowest_ path-like string, separated by forward slashed. Maybe it reminds us of the good old times then web pages were static html files in directories and we would navigate the directory structure with the address bar in our browser. Maybe we use this structure 'cause it's easy to read.
 
     /bands
@@ -15,7 +15,7 @@ A resource can be one of two things. It can be a single resource or it can be a 
 
 OK, so now we can identify our resources but we want to do some operations on it. We might want to read it, store a new one, remove or augment it. (See how I didn't use the CRUD metaphor, that's for a good reason). For this we have *verbs*.
 
-###Verbs.
+### Verbs.
 We can attach actions to our resource: GET, POST, PUT and DELETE. Now, these look a lot like the classic **CRUD** actions but there is NOT a one-to-one correspondence between these as I will demonstrate here.
 
 #### Idempotent.
